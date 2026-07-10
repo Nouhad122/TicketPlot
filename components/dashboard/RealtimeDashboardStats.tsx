@@ -5,6 +5,8 @@ import { Inbox, Send, Clock, XCircle } from "lucide-react";
 import { createBrowserClient } from "@/lib/supabase";
 import { KpiCard } from "./KpiCard";
 import type { DashboardStats } from "@/types";
+import type { DbTicketRow } from "@/types/database";
+import type { RealtimePostgresChangesPayload } from "@supabase/supabase-js";
 
 interface RealtimeDashboardStatsProps {
   initialStats: DashboardStats;
@@ -21,7 +23,7 @@ export function RealtimeDashboardStats({ initialStats }: RealtimeDashboardStatsP
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "tickets" },
-        (payload) => {
+        (payload: RealtimePostgresChangesPayload<DbTicketRow>) => {
           setStats((prev) => {
             const next = { ...prev };
 

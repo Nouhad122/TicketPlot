@@ -20,6 +20,8 @@ import {
   formatDateTime,
 } from "@/lib/formatters";
 import type { Ticket, TicketCategory, TicketLanguage, TicketSentiment, TicketUrgency, Profile } from "@/types";
+import type { DbTicketRow } from "@/types/database";
+import type { RealtimePostgresChangesPayload } from "@supabase/supabase-js";
 
 function label<K extends string>(map: Record<K, string>, value: K | null | undefined): string {
   if (value == null) return "Pending";
@@ -48,7 +50,7 @@ export function RealtimeTicketDetail({ initialTicket, agents }: RealtimeTicketDe
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "tickets" },
-        (payload: { eventType: string; new: Record<string, unknown> }) => {
+        (payload: RealtimePostgresChangesPayload<DbTicketRow>) => {
           if (
             payload.eventType === "UPDATE" &&
             (payload.new as unknown as Ticket).id === ticketId

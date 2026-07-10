@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import { createBrowserClient } from "@/lib/supabase";
 import { MyTicketsClient } from "./MyTicketsClient";
 import type { Ticket } from "@/types";
+import type { DbTicketRow } from "@/types/database";
+import type { RealtimePostgresChangesPayload } from "@supabase/supabase-js";
 
 interface RealtimeMyTicketsClientProps {
   initialTickets: Ticket[];
@@ -27,7 +29,7 @@ export function RealtimeMyTicketsClient({
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "tickets" },
-        (payload: { eventType: string; new: Record<string, unknown>; old: Record<string, unknown> }) => {
+        (payload: RealtimePostgresChangesPayload<DbTicketRow>) => {
           if (payload.eventType === "INSERT") {
             const inserted = payload.new as unknown as Ticket;
             if (inserted.assigned_to === currentUserId) {
