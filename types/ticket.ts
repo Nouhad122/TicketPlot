@@ -35,6 +35,7 @@ export interface Ticket {
   language: TicketLanguage | null;
   summary: string | null;
   ai_response: string | null;
+  manual_response?: string | null;
   status: TicketStatus;
   retry_count: number;
   error_message?: string | null;

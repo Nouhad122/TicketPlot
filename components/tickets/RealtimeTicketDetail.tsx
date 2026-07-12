@@ -40,6 +40,8 @@ export function RealtimeTicketDetail({ initialTicket, agents }: RealtimeTicketDe
   const currentUserId = currentUser.id;
   const currentUserEmail = currentProfile.email;
   const [ticket, setTicket] = useState<Ticket>(initialTicket);
+  const isManualResponse = ticket.ai_response == null && ticket.manual_response != null;
+  const response = ticket.ai_response ?? ticket.manual_response;
 
   useEffect(() => {
     const supabase = createBrowserClient();
@@ -216,7 +218,11 @@ export function RealtimeTicketDetail({ initialTicket, agents }: RealtimeTicketDe
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between">
             <CardTitle className="text-base">Response</CardTitle>
-            {ticket.status === "awaiting_review" ? (
+            {isManualResponse ? (
+              <Badge variant="success" className="text-xs">
+                Manual Response
+              </Badge>
+            ) : ticket.status === "awaiting_review" ? (
               <Badge variant="warning" className="text-xs">
                 Human Review
               </Badge>
@@ -228,7 +234,13 @@ export function RealtimeTicketDetail({ initialTicket, agents }: RealtimeTicketDe
           </div>
         </CardHeader>
         <CardContent>
-          {ticket.status === "awaiting_review" ? (
+          {isManualResponse ? (
+            <div className="rounded-lg border border-emerald-100 bg-emerald-50/40 p-4">
+              <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">
+                {response}
+              </p>
+            </div>
+          ) : ticket.status === "awaiting_review" ? (
             <div className="rounded-lg border border-amber-100 bg-amber-50/40 p-4">
               <p className="text-sm text-amber-700 leading-relaxed">
                 This ticket has been escalated for human review. A team member will respond directly — no AI response will be generated.
@@ -237,7 +249,7 @@ export function RealtimeTicketDetail({ initialTicket, agents }: RealtimeTicketDe
           ) : (
             <div className="rounded-lg border border-indigo-100 bg-indigo-50/40 p-4">
               <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">
-                {ticket.ai_response ?? "AI response not yet generated."}
+                {response ?? "AI response not yet generated."}
               </p>
             </div>
           )}

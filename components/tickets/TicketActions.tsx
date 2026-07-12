@@ -139,7 +139,7 @@ export function TicketActions({
             variant="outline"
             size="sm"
             onClick={handleUnassign}
-            disabled={loadingAssign}
+            disabled={loadingAssign || closed}
             className="text-red-600 border-red-200 bg-red-50 hover:text-red-600 hover:bg-red-100 hover:border-red-300"
           >
             {loadingAssign ? (
@@ -155,7 +155,7 @@ export function TicketActions({
             variant="outline"
             size="sm"
             onClick={handleUnassign}
-            disabled={loadingAssign}
+            disabled={loadingAssign || closed}
             className="text-slate-600"
           >
             {loadingAssign ? (
